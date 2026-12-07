@@ -792,7 +792,7 @@ static bool testPlatform(const int platform) {
 
 static int testKeyWord(outFileData* data, const char* s, size_t* dis, ssize_t* total) {
   const size_t len = findVarLen(s);
-  *dis += len + TOKENSIZE;
+  *dis += len + (TOKENSIZE * 2);
   const short i = isValidKeyword(s);
   if (i == -1) {
     fprintf(stderr, "scb: %.*s invalid keyword\n", (int)len, s);
@@ -911,18 +911,19 @@ size_t getValue(outFileData* data, ssize_t* total, const size_t start, const cha
       if (line[j] == '%') {
         if (line[j + 1] == '_') {
           if (testKeyWord(data, line + j + (TOKENSIZE * 2), &j, total)) { break ; }
+          else { continue ; }
         }
         j += getValue(data, total, i, line + j + TOKENSIZE) + TOKENSIZE;
+        continue ;
       }
-      else if (line[j] == '\\') {
+      if (line[j] == '\\') {
         tokensInterpretor(line[j + 1], data, total, i);
         j += 2;
+        continue ;
       }
-      else {
-        addToc(data->configFile.buffer, line[j], (*total));
-        (*total)++;
-        j++;
-      }
+      addToc(data->configFile.buffer, line[j], (*total));
+      (*total)++;
+      j++;
     }
     (*total) -= removeEndl(data->configFile.buffer);
     line = data->configFile.rawData[i] ? data->configFile.rawData[i + 1] : NULL;

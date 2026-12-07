@@ -13,11 +13,11 @@ WINDOWS_COMP:
   %_T_WINDOWS\ cl
 
 
-CC:
-  %_P_LINUX\ \ %LINUX_COMP
-  %_P_MACOS\ \ cc
-  %_P_WINDOWS\ %WINDOWS_COMP
-  %_LOG
+#CC:
+#  %_P_LINUX\ \ %LINUX_COMP
+#  %_P_MACOS\ \ cc
+#  %_P_WINDOWS\ %WINDOWS_COMP
+#  %_LOG
 
 
 dev:
@@ -28,7 +28,7 @@ debug:-g
 
 CFLAGS:
   -Wall -Werror -Wextra 
-  %debug -D USER=%_+BUILD_BY\ %_LOG
+  %debug -D USER="\ "%_LOG
 
 default:
   -D=HELLO
@@ -43,6 +43,7 @@ test:
 
 ING:
   doc!
+  test!
 
 sys:
   %_T_WINDOWS %_MSG windows
