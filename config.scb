@@ -1,3 +1,4 @@
+
 NAME:scb
 
 LINUX_COMP:
@@ -12,11 +13,11 @@ WINDOWS_COMP:
   %_T_WINDOWS\ cl
 
 
-CC:
-  %_P_LINUX\ \ %LINUX_COMP
-  %_P_MACOS\ \ cc
-  %_P_WINDOWS\ %WINDOWS_COMP
-  %_LOG
+#CC:
+#  %_P_LINUX\ \ %LINUX_COMP
+#  %_P_MACOS\ \ cc
+#  %_P_WINDOWS\ %WINDOWS_COMP
+#  %_LOG
 
 
 dev:
@@ -27,7 +28,7 @@ debug:-g
 
 CFLAGS:
   -Wall -Werror -Wextra 
-  %debug %_LOG 
+  %debug -D USER="\ "%_LOG
 
 default:
   -D=HELLO
@@ -42,6 +43,7 @@ test:
 
 ING:
   doc!
+  test!
 
 sys:
   %_T_WINDOWS %_MSG windows
@@ -62,3 +64,7 @@ DEP:
 
 CLEAN:
   echo done;
+
+
+#+BUILD_BY: %_ENV_USER\ %_LOG
+

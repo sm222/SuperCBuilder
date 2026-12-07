@@ -10,6 +10,9 @@
 # include <stdarg.h>
 
 # define ENDL(c)    ((c == '\n') || (c == '\0'))
+# define NEWLINE(c) ((c == '\n'))
+
+# define FLIPERROR(error) ((error ? error : error * -1))
 
 # define TOKENSIZE 1
 # define TOKENS_LIST "\\%!"
@@ -38,7 +41,8 @@ enum {
   L_comment  =  1,
   L_var      =  2,
   L_varValue =  3,
-  L_invalid  =  4,
+  L_varDef   =  4,
+  L_invalid  =  5,
 };
 
 
@@ -136,10 +140,12 @@ static const char* const keyWords[] = {
   //
   "ENV_",
   "SHELL",
+  "SHELL_END",
   "ROOT",
   "LOG",
   "DEV",
   "T_WEB",
+  "+", //%_+ and var name
   0x0,
 };
 
@@ -164,10 +170,12 @@ enum {
   // - - - - -=- -
   k_env       = 6,
   k_shell     = 7,
-  k_root      = 8,
-  k_log       = 9,
-  k_dev       = 10,
-  k_t_web     = 11,
+  k_shell_end = 8,
+  k_root      = 9,
+  k_log       = 10,
+  k_dev       = 11,
+  k_t_web     = 12,
+  k_var       = 13,
 };
 
 
@@ -187,7 +195,9 @@ typedef struct s_reserveVar {
   bool  varValue[sizeof(reservedVarNames) / sizeof(char*)];
 } t_reserveVar;
 
-typedef void(*shellCall)(void*, ssize_t*);
+typedef void  (*shellCall)   (void*, ssize_t*);
+typedef void  (*shellCallEnd)(void*, ssize_t*);
+typedef size_t(*summonVar)   (void*, ssize_t*, const char* const var);
 
 # define MAX_MSG_LEN MAXPATHLEN
 
@@ -205,9 +215,12 @@ typedef struct {
   t_reserveVar  var;
   t_configValue configFile;
   shellCall     shellFt;
+  shellCall     shellEndFt;
+  //
+  summonVar     summonVarFt;
+  //
   char          msg[MAX_MSG_LEN];
   ssize_t       msgLen;
-  char          shellEnd[10];
 } outFileData;
 
 outFileData  makerSetup(t_SCB* in, int mode);
@@ -233,10 +246,13 @@ void         extractVar(const char* l, size_t start, size_t *end, char const sep
 t_outVar*    makeOutVarLast(const char* name, t_outVar** list);
 void         freeOutVar(t_outVar** list);
 void         printOutVar(t_outVar* head);
+ssize_t      addTo(char* to, const char* line, ssize_t* curentLen);
 ssize_t      addToc(char* to, char c, size_t curentLen);
 
 
 const char*  readVariableName(outFileData* data, e_reservedVarNames name);
+//
+size_t       getValue(outFileData* data, ssize_t* total, const size_t start, const char* name);
 
 bool         newFile(char* name, outFileData* data);
 int          openConfigFile(outFileData* data, bool preopen);
@@ -245,6 +261,9 @@ void         closeFile(outFileData* data);
 int          isVarInConfig(int var, t_reserveVar varList);
 int          removeEndl(char* value);
 
+ssize_t      findVarLen(const char* s);
+
+int          isTokens(int c);
 
 int          printConfigFiles(t_node* head);
 
