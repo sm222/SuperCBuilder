@@ -145,6 +145,7 @@ static const char* const keyWords[] = {
   "LOG",
   "DEV",
   "T_WEB",
+  "T_TARGET",
   "+", //%_+ and var name
   0x0,
 };
@@ -175,7 +176,8 @@ enum {
   k_log       = 10,
   k_dev       = 11,
   k_t_web     = 12,
-  k_var       = 13,
+  k_t_target  = 13,
+  k_var       = 14,
 };
 
 

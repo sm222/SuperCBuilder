@@ -833,6 +833,12 @@ static int testKeyWord(outFileData* data, const char* s, size_t* dis, ssize_t* t
     return !isDevMode; //read rest of line if dev mode
   }
   else if (i == k_t_web ) { return !(data->target == k_t_web); }
+  else if (i == k_t_target) {
+    char b[50];
+    snprintf(b, 50, "--target=%s", targetName(data->target));
+    addTo(data->configFile.buffer, b, total);
+    return 0;
+  }
   return 0;
 }
 
